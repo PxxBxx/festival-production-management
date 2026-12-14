@@ -129,7 +129,7 @@ footer{font-size:14px;color:var(--mut)}
 <div class="in">
 <div class="kick">Labeaume en Musiques · étude du modèle de données · décembre 2026</div>
 <h1>Un seul modèle pour produire le festival et les Quartiers de Saison</h1>
-<p>Proposition : une <strong>Production</strong> (Festival 2026, QS 2026-2027) regroupe des <strong>Projets</strong> portés par des <strong>Groupes</strong> et joués en <strong>Séances</strong> dans des <strong>Lieux</strong>. Hébergement, repas et transports pointent vers un groupe ou une personne. Les bénévoles reprennent le modèle du site actuel. Et une <strong>Note</strong> riche, taguée, peut s'accrocher à n'importe quelle entité : c'est elle qui alimente les feuilles de route.</p>
+<p>Proposition : un <strong>Événement</strong> (Festival 2026, Quartiers de Saison 2026-2027) regroupe des <strong>Productions</strong> portées par des <strong>Groupes</strong> ; chaque production se décline en <strong>Séances</strong> de types variés (résidence, concerts, ateliers) dans des <strong>Lieux</strong>. Hébergement, repas et transports pointent vers un groupe ou une personne. Les bénévoles reprennent le modèle du site actuel. Et une <strong>Note</strong> riche, taguée, peut s'accrocher à n'importe quelle entité : c'est elle qui alimente les feuilles de route.</p>
 <nav class="scroll" aria-label="Sections">
 <a href="#schema">Schéma</a><a href="#principes">Principes</a><a href="#notes">Les notes</a><a href="#maquette">Maquette</a><a href="#existant">Reprise de l'existant</a><a href="#questions">À valider</a>
 </nav>
@@ -147,7 +147,7 @@ footer{font-size:14px;color:var(--mut)}
 <span style="--k:var(--c-ben)">Bénévoles</span>
 <span style="--k:var(--c-pil)">Pilotage</span>
 </div>
-<div class="diagram scroll"><svg id="er" role="img" aria-label="Schéma entité-relation : Production, Projet, Groupe, Séance, Lieu, logistique, bénévoles et pilotage"></svg></div>
+<div class="diagram scroll"><svg id="er" role="img" aria-label="Schéma entité-relation : Événement, Production, Groupe, Séance, Lieu, logistique, bénévoles et pilotage"></svg></div>
 <p class="hint">Cliquez une entité pour voir ses champs, ses relations et d'où viennent ses données. Les « → » sont des clés vers une autre entité, non tracées pour garder le schéma lisible.</p>
 <div class="panel" id="panel" aria-live="polite"></div>
 </div>
@@ -157,8 +157,8 @@ footer{font-size:14px;color:var(--mut)}
 <div class="in">
 <h2>Six choix qui structurent tout le reste</h2>
 <div class="grid3">
-<div><h3>Une production = une édition</h3><p>Festival 2026 et Quartiers de Saison 2026-2027 sont deux Productions d'un même modèle, distinguées par leur type. Un concert QS est un Projet à une ou deux Séances ; une résidence de festival est un Projet à dix Séances. Les onglets « 1 événement QS » et la ligne « 1 groupe » du festival deviennent la même fiche.</p></div>
-<div><h3>Le groupe est l'unité artistique</h3><p>Pas d'entité « artiste » : un soliste est un groupe d'une personne. Les individus (musiciens, booker, chargée d'admin) sont des Personnes rattachées au groupe avec un rôle. Les effectifs pros/amateurs par genre, utiles aux bilans, sont portés par la Participation d'un groupe à un projet.</p></div>
+<div><h3>Un événement = un ensemble de productions</h3><p>Festival 2026 et Quartiers de Saison 2026-2027 sont deux Événements d'un même modèle, distingués par leur type. Chacun regroupe des Productions. Une production réunit des séances de types différents : une résidence + 2 concerts = une production. Les onglets par production QS et la ligne « 1 groupe » du festival deviennent la même fiche.</p></div>
+<div><h3>Le groupe est l'unité artistique</h3><p>Pas d'entité « artiste » : un soliste est un groupe d'une personne. Les individus (musiciens, booker, chargée d'admin) sont des Personnes rattachées au groupe avec un rôle. Les effectifs pros/amateurs par genre, utiles aux bilans, sont portés par la Participation d'un groupe à une production.</p></div>
 <div><h3>Une grille Jour × Moment partagée</h3><p>Le site bénévoles découpe déjà chaque jour en moments (matin, midi, aprem, soir). On garde cette grille pour les disponibilités, besoins et affectations, mais aussi pour les repas (midi/soir) et les nuitées. Les heures précises vivent sur les Séances, Activités et Trajets.</p></div>
 <div><h3>La logistique vise un « participant »</h3><p>Un Séjour, un Convive ou un Trajet concerne soit un groupe entier (Akutuk, 3 personnes), soit une personne (le régisseur, un stagiaire, le chauffeur). Un seul champ « participant » évite de dupliquer les tableaux artistes / techniciens / équipe des tableurs.</p></div>
 <div><h3>Une personne, plusieurs casquettes</h3><p>Le même annuaire contient l'équipe LEM, les contacts des groupes, des mairies et paroisses, les hébergeurs et les bénévoles. Une bénévole qui héberge des artistes n'existe qu'une fois. Le profil Bénévole s'ajoute à la Personne.</p></div>
@@ -175,7 +175,7 @@ footer{font-size:14px;color:var(--mut)}
 <h3 style="margin-top:28px">Comment une feuille de route se construit</h3>
 <div class="steps">
 <div><p><strong>Choisir la destination et le destinataire</strong> : « Feuille de route bénévole » pour une bénévole affectée à la buvette le 29 mai.</p></div>
-<div><p><strong>Calculer le périmètre</strong> à partir de ses affectations : postes, jours, moments, séances et lieux concernés, plus la production.</p></div>
+<div><p><strong>Calculer le périmètre</strong> à partir de ses affectations : postes, jours, moments, séances et lieux concernés, plus l'événement.</p></div>
 <div><p><strong>Lister les tags éligibles</strong> : la destination, ses postes, leurs équipes, et le tag « Tous les postes ».</p></div>
 <div><p><strong>Retenir les notes diffusables</strong> dont une cible est dans le périmètre et un tag dans la liste.</p></div>
 <div><p><strong>Assembler</strong> par jour puis par moment, avec les sections du gabarit, et exporter en PDF ou en page web.</p></div>
@@ -211,7 +211,7 @@ footer{font-size:14px;color:var(--mut)}
 <div class="view" id="v-seance" hidden>
 <h3>Akutuk · Origins</h3>
 <div class="kv">
-<div><span>Projet</span>Akutuk, percussions aquatiques</div>
+<div><span>Production</span>Akutuk, percussions aquatiques (générale, 2 concerts, atelier)</div>
 <div><span>Séance</span>Concert · ven. 29 mai, 20h–20h50</div>
 <div><span>Lieu</span>Plage de la Turlure</div>
 <div><span>Repli</span>Report au 31 mai 12h, sinon Ranchisses</div>
@@ -254,12 +254,12 @@ footer{font-size:14px;color:var(--mut)}
 <div class="in">
 <h2>À valider avant de passer au développement</h2>
 <ul class="q">
-<li><strong>Bénévoles par production ou par saison ?</strong> Le modèle rattache le profil Bénévole à une Production. Si les mêmes bénévoles suivent QS et festival, on rattache plutôt à une année et on garde dispos et affectations par production.</li>
+<li><strong>Bénévoles par événement ou par année ?</strong> Le modèle rattache le profil Bénévole à un Événement. Si les mêmes bénévoles suivent QS et festival, on rattache plutôt à une année et on garde dispos et affectations par événement.</li>
 <li><strong>Jusqu'où suivre l'argent ?</strong> Le modèle prévoit le montant du contrat et le nombre de repas à régler. Un vrai suivi budgétaire (cachets, frais, refacturation au département) serait un domaine en plus.</li>
 <li><strong>Lien polymorphe pour les notes.</strong> Recommandé : une table Cible de note (type + id), simple et ouverte à toute entité. L'alternative, une table de liaison par entité, garantit l'intégrité en base mais multiplie les tables. Le choix dépend du framework retenu.</li>
 <li><strong>Format du texte riche.</strong> Recommandé : éditeur de type TipTap/ProseMirror, contenu stocké en JSON et rendu HTML gardé pour les PDF ; les images collées deviennent des Pièces jointes.</li>
 <li><strong>Tags libres ou fermés ?</strong> Recommandé : tags « poste », « équipe » et « destination » générés depuis les vraies entités, et tags « thème » libres (admin, sécurité, accès…).</li>
-<li><strong>Reprise du site bénévoles.</strong> Ses tables se migrent presque une pour une ; les historiques 2025 et 2026 peuvent être importés comme productions passées.</li>
+<li><strong>Reprise du site bénévoles.</strong> Ses tables se migrent presque une pour une ; les historiques 2025 et 2026 peuvent être importés comme événements passés.</li>
 <li><strong>Droits.</strong> Le site actuel a un mode lecture seule. Faut-il des rôles par domaine (production, cuisine, technique, coordination bénévoles) ?</li>
 </ul>
 </div>
@@ -275,14 +275,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const CL={cadre:['Cadre temporel','--c-cadre'],art:['Artistique','--c-art'],log:['Logistique','--c-log'],ann:['Annuaire et lieux','--c-ann'],ben:['Bénévoles','--c-ben'],pil:['Pilotage','--c-pil']};
 
 const E=[
-{id:'production',n:'Production',c:'cadre',x:0,y:0,f:['nom · « Festival 2026 »','type : festival | QS','saison · début · fin','statut'],d:"Une édition : le festival annuel ou une saison de Quartiers de Saison. Tout le reste s'y rattache, ce qui permet d'archiver une année et d'en dupliquer la structure.",o:"Titre des deux tableurs ; dates du site bénévoles."},
-{id:'projet',n:'Projet',c:'art',x:1,y:0,f:['→ production','titre · programme','type : concert | résidence','  | AC | ciné-concert | anim.','durée · statut','→ référent LEM'],d:"Ce que LEM programme : un concert, une résidence de création, une action culturelle, une animation. Un projet peut réunir plusieurs groupes (Berlioz : harmonie + Poco Assaï + chœurs).",o:"Onglet Production (1 ligne), GLOBAL QS (1 ligne), onglets par événement QS, Prod Animation."},
-{id:'participation',n:'Participation',c:'art',x:2,y:0,f:['→ projet · → groupe','rôle dans le projet','pros H / F / autre','amateurs H / F / autre','besoins techniques'],d:"Le lien entre un groupe et un projet. Porte les effectifs par catégorie et genre, demandés dans les bilans, et les besoins propres au groupe.",o:"Colonnes NB musiciens pros / amateurs (Contacts art., GLOBAL QS)."},
+{id:'evenement',n:'Événement',c:'cadre',x:0,y:0,f:['nom · « Festival 2026 »','type : festival | QS','saison · début · fin','statut'],d:"Le festival annuel ou une saison de Quartiers de Saison : un ensemble de productions. Tout le reste s'y rattache, ce qui permet d'archiver une année et d'en dupliquer la structure.",o:"Titre des deux tableurs ; dates du site bénévoles."},
+{id:'production',n:'Production',c:'art',x:1,y:0,f:['→ événement','titre · programme','nature (libellé libre)','durée · statut','→ référent LEM'],d:"Ce que LEM produit, et qui peut combiner plusieurs dates et plusieurs types : une résidence + 2 concerts = une production. Les types sont portés par les Séances. Une production peut réunir plusieurs groupes (Berlioz : harmonie + Poco Assaï + chœurs).",o:"Onglet Production (1 ligne), GLOBAL QS (1 ligne), onglets par événement QS, Prod Animation."},
+{id:'participation',n:'Participation',c:'art',x:2,y:0,f:['→ production · → groupe','rôle dans la production','pros H / F / autre','amateurs H / F / autre','besoins techniques'],d:"Le lien entre un groupe et une production. Porte les effectifs par catégorie et genre, demandés dans les bilans, et les besoins propres au groupe.",o:"Colonnes NB musiciens pros / amateurs (Contacts art., GLOBAL QS)."},
 {id:'groupe',n:'Groupe',c:'art',x:3,y:0,f:['nom','discipline · esthétique','effectif habituel','→ contact principal','contacts n–n (rôle)'],d:"L'unité artistique. Un artiste seul forme son propre groupe. Les membres et contacts sont des Personnes reliées avec un rôle (musicien, booker, admin, technicien son).",o:"Contacts art., Contact artistes QS, colonne « Ensemble »."},
 {id:'personne',n:'Personne',c:'ann',x:4,y:0,f:['nom · prénom','téléphone · email','fonction','→ structure','régime alimentaire','rôles : équipe | bénévole |','  hébergeur | contact'],d:"L'annuaire unique : équipe LEM, contacts des groupes, élus et paroisses, hébergeurs, bénévoles, techniciens. Une personne peut cumuler les rôles.",o:"Autres contacts, Contacts art., bloc « Contact Labeaume en Musiques » des FDR, table benevoles."},
 {id:'structure',n:'Structure',c:'ann',x:5,y:0,f:['nom','type : mairie | paroisse |','  agence | traiteur | école','adresse','téléphone · email'],d:"Organisation avec laquelle on traite : mairie, paroisse, agence de booking, hôtel, traiteur, école de musique, partenaire.",o:"Autres contacts (Mairies, Paroisses, Autres salles), colonne Structures."},
-{id:'jour',n:'Jour',c:'cadre',x:0,y:1,f:['→ production','date','libellé · « 1er week-end »','ordre'],d:"Un jour de la production, avec un libellé facultatif. Base des grilles bénévoles, repas et nuitées.",o:"Table dates du site bénévoles, colonnes de date des onglets Planning, Hébergement, Repas."},
-{id:'seance',n:'Séance',c:'art',x:1,y:1,f:['→ projet','type : concert | générale |','  atelier | scolaire | répét.','début · fin','→ lieu · → repli · → loge','jauge · tarif / gratuit','statut : prévue | reportée…'],d:"Une occurrence datée et localisée d'un projet. Porte le lieu de repli, la loge, la jauge et le statut (report, annulation sèche).",o:"Colonnes Dates/lieux, Planning, Replis, Jauge, Loges ; GLOBAL QS Horaires, Lieux."},
+{id:'jour',n:'Jour',c:'cadre',x:0,y:1,f:['→ événement','date','libellé · « 1er week-end »','ordre'],d:"Un jour de l'événement, avec un libellé facultatif. Base des grilles bénévoles, repas et nuitées.",o:"Table dates du site bénévoles, colonnes de date des onglets Planning, Hébergement, Repas."},
+{id:'seance',n:'Séance',c:'art',x:1,y:1,f:['→ production','type : résidence | concert |','  générale | atelier | scolaire','début · fin','→ lieu · → repli · → loge','jauge · tarif / gratuit','statut : prévue | reportée…'],d:"Une occurrence datée et localisée d'une production (un jour de résidence, un concert, un atelier). Porte le lieu de repli, la loge, la jauge et le statut (report, annulation sèche).",o:"Colonnes Dates/lieux, Planning, Replis, Jauge, Loges ; GLOBAL QS Horaires, Lieux."},
 {id:'contrat',n:'Contrat',c:'art',x:2,y:1,f:['→ participation','type : cession | travail |','  convention','montant · statut','SACEM / SACD · DUE'],d:"Le volet administratif d'une participation : type de contrat, montant, avancement, déclarations.",o:"Colonnes Contrat, Conventions, Admin ; ADMIN de GLOBAL QS ; DECLARATION SACEM du rétroplanning."},
 {id:'trajet',n:'Trajet',c:'log',x:3,y:1,f:['voyageurs → participant','sens : arrivée | départ | run','mode : train | avion | voiture','départ : lieu, heure','arrivée : lieu, heure','n° de train / vol','→ chauffeur · → véhicule'],d:"Un déplacement : arrivée en gare, vol, run entre hébergement et lieu de concert. Le chauffeur est une Personne (souvent bénévole).",o:"Colonne Transport, lignes d'arrivée de l'onglet Planning, Transports / runner de GLOBAL QS."},
 {id:'vehicule',n:'Véhicule',c:'log',x:4,y:1,f:['nom · voiture de l\'asso','places','propriétaire · prêt'],d:"Voiture de l'association, minibus, voiture prêtée à un groupe le temps d'une résidence.",o:"Mentions « voiture asso » dans Planning et Production."},
@@ -294,22 +294,22 @@ const E=[
 {id:'repas',n:'Repas',c:'log',x:4,y:2,f:['→ moment (midi | soir)','→ lieu','mode : bénévoles | resto |','  traiteur | foodtruck | auto.','→ prestataire · heure'],d:"Un service de repas à un moment donné, dans un lieu, avec son mode de gestion (les couleurs des tableurs deviennent un champ).",o:"details repas, Recap Repas (codes couleur Rousselonge, Barnaud, Réca, itinérance)."},
 {id:'reservation',n:'Résa de lieu',c:'ann',x:5,y:2,f:['→ lieu · → structure','période · objet','statut : demandée | validée','  paroisse | signée mairie','convention · clés'],d:"La mise à disposition d'un lieu et son circuit d'autorisation (paroisse puis mairie), avec convention et remise des clés.",o:"Autres contacts (suivi des demandes paroisses et mairies), rétroplanning « Lieux et relation mairie »."},
 {id:'dispo',n:'Disponibilité',c:'ben',x:0,y:3,f:['→ bénévole · → moment','statut','commentaire'],d:"Ce que le bénévole a déclaré pour chaque moment.",o:"matrix_disponibilites."},
-{id:'benevole',n:'Bénévole',c:'ben',x:1,y:3,f:['→ personne','→ production','statut · commentaire','invitations de saison'],d:"Le profil bénévole d'une Personne pour une production.",o:"Table benevoles (nom seul aujourd'hui)."},
+{id:'benevole',n:'Bénévole',c:'ben',x:1,y:3,f:['→ personne','→ événement','statut · commentaire','invitations de saison'],d:"Le profil bénévole d'une Personne pour un événement.",o:"Table benevoles (nom seul aujourd'hui)."},
 {id:'affectation',n:'Affectation',c:'ben',x:2,y:3,f:['→ bénévole · → poste','→ moment','→ séance (optionnel)','chef d\'équipe'],d:"Qui fait quoi, quand. Le lien optionnel à une séance sert les QS, où le planning bénévoles est propre à chaque concert.",o:"Table affectations ; colonnes « Planning bénévoles » des onglets QS."},
 {id:'besoin',n:'Besoin',c:'ben',x:3,y:3,f:['→ poste · → moment','→ séance (optionnel)','nombre requis'],d:"Combien de bénévoles il faut sur un poste à un moment donné.",o:"Table capacites."},
 {id:'convive',n:'Convive',c:'log',x:4,y:3,f:['→ repas','convive → participant','  ou catégorie TEC | ÉQUIPE','nombre · régimes','à emporter · à régler'],d:"Qui mange à un repas, combien, avec quels régimes (2 végétariens, 1 sans gluten). Les totaux ART / TEC / ÉQUIPE se calculent.",o:"Grilles details repas et Recap Repas, colonne Régimes spéciaux."},
 {id:'action',n:'Action',c:'pil',x:5,y:3,f:['titre · domaine','cible → toute entité','→ responsable · échéance','statut','→ modèle'],d:"Une tâche à faire, rattachée à n'importe quelle entité (comme une note), avec un responsable et une échéance.",o:"choses à faire prod, mentions « A voir », « Mettre à jour avec… »."},
 {id:'preference',n:'Préférence',c:'ben',x:0,y:4,f:['→ bénévole · → poste','niveau'],d:"L'intérêt d'un bénévole pour un poste.",o:"Table preferences."},
-{id:'poste',n:'Poste',c:'ben',x:1,y:4,f:['→ production · → équipe','nom · ordre','global (concerne tous)'],d:"Un poste bénévole : buvette, accueil artistes, runs, cuisine… « Global » signale un poste dont les consignes s'adressent à tous.",o:"Table postes."},
+{id:'poste',n:'Poste',c:'ben',x:1,y:4,f:['→ événement · → équipe','nom · ordre','global (concerne tous)'],d:"Un poste bénévole : buvette, accueil artistes, runs, cuisine… « Global » signale un poste dont les consignes s'adressent à tous.",o:"Table postes."},
 {id:'equipe',n:'Équipe',c:'ben',x:2,y:4,f:['nom : cuisine | accueil |','  technique | buvette','→ référent'],d:"Regroupe les postes par commission, comme dans les FDR QS (équipe cuisine, accueil public, accueil artistes, technique).",o:"Blocs EQUIPE des onglets QS ; nouveau par rapport au site bénévoles."},
-{id:'modele',n:'Modèle d\'action',c:'pil',x:5,y:4,f:['domaine · libellé','décalage : J-6M | J-15 | J+1','type de projet concerné'],d:"Le rétroplanning type : à la création d'un projet, ses actions sont générées avec des échéances calculées depuis la première séance.",o:"Onglet Rétroplanning prod coordo-QS."}
+{id:'modele',n:'Modèle d\'action',c:'pil',x:5,y:4,f:['domaine · libellé','décalage : J-6M | J-15 | J+1','type de séance concerné'],d:"Le rétroplanning type : à la création d'une production, ses actions sont générées avec des échéances calculées depuis la première séance.",o:"Onglet Rétroplanning prod coordo-QS."}
 ];
 const W=224,SX=262,X0=24,RT=[34,272,510,748,986],LH=16.5;
 const byId={};E.forEach(e=>{e.w=W;e.h=34+e.f.length*LH+8;e.L=X0+e.x*SX;e.T=RT[e.y];byId[e.id]=e});
 const cx=c=>X0+c*SX+W/2, gy=r=>RT[r]+200, gx=c=>X0+c*SX+W+19;
 const R=[
-['production','projet','1–n'],['projet','participation','1–n'],['groupe','participation','1–n'],['groupe','personne','n–n contacts'],['personne','structure','n–1'],
-['production','jour','1–n'],['jour','moment','1–n'],['projet','seance','1–n'],['participation','contrat','1–n'],
+['evenement','production','1–n'],['production','participation','1–n'],['groupe','participation','1–n'],['groupe','personne','n–n contacts'],['personne','structure','n–1'],
+['evenement','jour','1–n'],['jour','moment','1–n'],['production','seance','1–n'],['participation','contrat','1–n'],
 ['seance','lieu','lieu · repli · loge',[[cx(1)+60,gy(1)],[cx(5),gy(1)]]],
 ['lieu','structure','gestionnaire'],['trajet','vehicule','n–1'],['trajet','personne','chauffeur'],
 ['activite','seance','0..1'],['invitation','seance','n–1'],['sejour','lieu','n–1'],['repas','lieu','n–1'],
@@ -372,7 +372,7 @@ sel('seance');er.querySelectorAll('.dim').forEach(x=>x.classList.remove('dim'));
 // Note diagram
 const NX=24,NS=268,NW=230;
 const N=[
-{id:'any',n:'Toute entité',c:'pil',x:0,y:0,f:['Production · Projet · Séance','Groupe · Personne · Lieu','Jour · Moment','Séjour · Repas · Convive','Trajet · Contrat · Action','Poste · Affectation…']},
+{id:'any',n:'Toute entité',c:'pil',x:0,y:0,f:['Événement · Production · Séance','Groupe · Personne · Lieu','Jour · Moment','Séjour · Repas · Convive','Trajet · Contrat · Action','Poste · Affectation…']},
 {id:'cible',n:'Cible de note',c:'pil',x:1,y:0,f:['→ note','cible_type','cible_id','principale | secondaire']},
 {id:'note',n:'Note',c:'art',x:2,y:0,f:['titre','contenu riche (JSON + HTML)','→ auteur · dates','visibilité : interne | diffusable','épinglée · ordre','validité (du … au)']},
 {id:'pj',n:'Pièce jointe',c:'art',x:2,y:1,f:['→ note','fichier · type MIME','légende · ordre','inline dans le texte ?']},
@@ -401,7 +401,7 @@ const NOTES=[
 {t:"Arrivée de Maïa Barouh en gare",b:"Arrivée 15h07 en gare de Montélimar. Un petit chien voyage avec le groupe, prévoir la place.",cible:'Trajet · Maïa Barouh, arrivée 5 juin',d:'2026-06-05',tags:['FDR bénévole','Runs','FDR artistes']},
 {t:"Repas Hostel Dieu",b:"14 couverts à 19h30 : 2 végétariens, 1 sans gluten.",cible:'Repas · 5 juin soir',d:'2026-06-05',tags:['FDR bénévole','Cuisine','Récap cuisine']},
 {t:"Places pour les hébergeurs",b:"Réserver 2 × 2 places pour Claudia et Elmar et les inviter au pot après le concert.",cible:'Séjour · Maïa Barouh, 6 juin',d:'2026-06-06',tags:['Fiche hébergeur','FDR bénévole','Accueil public']},
-{t:"Coordination bénévoles",b:"Réunion bénévoles à J-15, envoi des feuilles de route à J-7.",cible:'Production · Festival 2026',d:'',tags:['FDR bénévole','Tous les postes']},
+{t:"Coordination bénévoles",b:"Réunion bénévoles à J-15, envoi des feuilles de route à J-7.",cible:'Événement · Festival 2026',d:'',tags:['FDR bénévole','Tous les postes']},
 {t:"Cession Pulcinella",b:"Montant ajusté à 2 850 €. Contrat à renvoyer signé.",cible:'Contrat · Pulcinella',d:'',tags:['Admin'],int:1}
 ];
 const kind=t=>DEST.includes(t)?'d':POSTES.includes(t)?'p':'th';
@@ -409,7 +409,7 @@ const opt=(el,arr)=>{el.innerHTML=arr.map(a=>Array.isArray(a)?`<option value="${
 const fd=document.getElementById('f-dest'),fp=document.getElementById('f-poste'),fj=document.getElementById('f-jour'),fi=document.getElementById('f-int'),lp=document.getElementById('l-poste');
 opt(fd,DEST);opt(fp,POSTES);opt(fj,JOURS);
 try{const s=JSON.parse(localStorage.getItem('lem-mock')||'{}');if(s.d)fd.value=s.d;if(s.p)fp.value=s.p;if(s.j!=null)fj.value=s.j}catch(e){}
-const jl=d=>(JOURS.find(j=>j[0]===d)||['', 'Toute la production'])[1];
+const jl=d=>(JOURS.find(j=>j[0]===d)||['', 'Tout l\'événement'])[1];
 function match(n,dest,poste,jour){
  if(n.int)return null;
  if(!n.tags.includes(dest))return null;
@@ -434,7 +434,7 @@ function render(){
  const groups={};kept.forEach(({n})=>{(groups[n.d]=groups[n.d]||[]).push(n)});
  const keys=Object.keys(groups).sort();
  document.getElementById('doc').innerHTML=`<h5>${esc(dest)}</h5><div class="who">${esc(who)} · ${esc(jour?jl(jour):'Festival 2026')}</div>`+
-  (keys.length?keys.map(k=>`<h6>${esc(k?jl(k):'Toute la production')}</h6>`+groups[k].map(n=>`<div class="it"><strong>${esc(n.t)}</strong> <i>${esc(n.cible)}</i><br>${esc(n.b)}${n.img?MAP:''}</div>`).join('')).join(''):'<div class="empty">Aucune note pour cette combinaison : la feuille de route ne contiendrait que les horaires et affectations.</div>');
+  (keys.length?keys.map(k=>`<h6>${esc(k?jl(k):'Tout l\'événement')}</h6>`+groups[k].map(n=>`<div class="it"><strong>${esc(n.t)}</strong> <i>${esc(n.cible)}</i><br>${esc(n.b)}${n.img?MAP:''}</div>`).join('')).join(''):'<div class="empty">Aucune note pour cette combinaison : la feuille de route ne contiendrait que les horaires et affectations.</div>');
 }
 [fd,fp,fj,fi].forEach(el=>el.addEventListener('change',render));
 render();
@@ -444,16 +444,16 @@ tabs.forEach(([b,v])=>document.getElementById(b).addEventListener('click',()=>{t
 
 // Mapping
 const M=[
-['Festival · Production','1 ligne par groupe : planning, replis, jauge, conventions, contrat, transport, hébergement, repas, loges, admin','Projet, Participation, Séance, Contrat, Trajet, Séjour, Repas, Notes'],
+['Festival · Production','1 ligne par groupe : planning, replis, jauge, conventions, contrat, transport, hébergement, repas, loges, admin','Production, Participation, Séance, Contrat, Trajet, Séjour, Repas, Notes'],
 ['Festival · Contacts art.','Ensemble, dates/lieux, programme, durée, équipe artistique, effectifs pros/amateurs H/F, contacts','Groupe, Personne (contacts du groupe), Participation (effectifs), Séance'],
 ['Festival · Planning','Grille jour × matin/midi/aprem/soir, colonnes Technique, Prod, Billetterie, puis une par groupe','Jour, Moment, Activité (piste = colonne), Trajet'],
-['Festival · Prod Animation','Animations (cinéma, blind test, ateliers)','Projet de type animation, Séance'],
+['Festival · Prod Animation','Animations (cinéma, blind test, ateliers)','Production d\'animation, Séances'],
 ['Festival · Hébergement','Grille des nuitées par groupe et technicien, lieu, petit-déjeuner','Séjour, Lieu (hébergement), Personne (hébergeur)'],
 ['Festival · details repas, Recap Repas','Grille midi/soir, modes par couleur, totaux ART/TEC/ÉQUIPE, régimes','Repas, Convive'],
 ['Festival · Autres contacts','Mairies, paroisses, salles, suivi des autorisations','Structure, Personne, Lieu, Résa de lieu'],
 ['Festival · choses à faire prod','Liste de tâches et règles d\'invitations','Action, Invitation'],
-['QS · GLOBAL QS, Global AC','1 ligne par événement : ensemble, objet, lieux, jauge, contacts, admin, technique, hébergement, repas, transports','Projet, Séance, Participation, Contrat, Séjour, Repas, Trajet'],
-['QS · onglets par événement','Feuille de route artistes, planning artistes, planning bénévoles, prod/logistique','Destination « FDR artistes », Activité, Affectation, Notes'],
+['QS · GLOBAL QS, Global AC','1 ligne par production : ensemble, objet, lieux, jauge, contacts, admin, technique, hébergement, repas, transports','Production, Séance, Participation, Contrat, Séjour, Repas, Trajet'],
+['QS · onglets par production','Feuille de route artistes, planning artistes, planning bénévoles, prod/logistique','Destination « FDR artistes », Activité, Affectation, Notes'],
 ['QS · Rétroplanning','Actions types de J-6M à J+1 par domaine','Modèle d\'action'],
 ['Site · benevoles, postes','Nom du bénévole ; postes ordonnés, commentaire, global','Personne + Bénévole ; Poste (+ Équipe)'],
 ['Site · dates, moments_dates','Jours et découpage en moments','Jour, Moment'],

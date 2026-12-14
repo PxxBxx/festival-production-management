@@ -11,8 +11,8 @@ Version en ligne (privée) : https://claude.ai/artifact/LjX14dGftaPVgeRkJ22c5B
 
 ## Le modèle en bref
 
-- **Production** = une édition (Festival 2026, QS 2026-2027), avec ses **Jours** découpés en **Moments** (matin, midi, aprem, soir).
-- **Projet** (concert, résidence, action culturelle, animation) réunissant un ou plusieurs **Groupes** via une **Participation** (effectifs pros/amateurs, **Contrat**), joué en **Séances** dans des **Lieux** (avec repli et loge).
+- **Événement** = le festival annuel ou une saison de Quartiers de Saison (un ensemble de productions), avec ses **Jours** découpés en **Moments** (matin, midi, aprem, soir).
+- **Production** = ce que LEM produit, réunissant un ou plusieurs **Groupes** via une **Participation** (effectifs pros/amateurs, **Contrat**). Elle se décline en **Séances** de types variés (une résidence + 2 concerts = une production) dans des **Lieux** (avec repli et loge).
 - Logistique rattachée à un *participant* (groupe ou personne) : **Séjour** (hébergement), **Repas** + **Convive** (régimes), **Trajet** (+ **Véhicule**, chauffeur).
 - Annuaire unique : **Personne** (équipe, contacts, hébergeurs, bénévoles), **Structure** (mairies, paroisses, agences…), **Réservation de lieu**.
 - Bénévoles repris du site actuel : **Bénévole**, **Poste** (+ **Équipe**), **Disponibilité**, **Préférence**, **Besoin**, **Affectation**.

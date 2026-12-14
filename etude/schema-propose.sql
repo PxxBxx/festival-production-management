@@ -1,11 +1,13 @@
 -- Labeaume en Musiques : modèle de données proposé (étude, décembre 2026)
 -- Brouillon MySQL 8 / MariaDB, utf8mb4. Sert de support de discussion, pas de migration finale.
+-- Vocabulaire : Événement = festival ou Quartiers de Saison ; Production = ce que LEM produit
+-- (une ou plusieurs séances : résidence, concerts, ateliers…).
 -- Convention : "participant" = un groupe OU une personne (participant_type + participant_id).
 
 SET NAMES utf8mb4;
 
 -- ============ Cadre temporel ============
-CREATE TABLE production (
+CREATE TABLE evenement (
   id INT AUTO_INCREMENT PRIMARY KEY,
   nom VARCHAR(255) NOT NULL,                       -- « Festival 2026 », « QS 2026-2027 »
   type ENUM('festival','quartiers_saison') NOT NULL,
@@ -16,12 +18,12 @@ CREATE TABLE production (
 
 CREATE TABLE jour (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL,
+  evenement_id INT NOT NULL,
   date DATE NOT NULL,
   libelle VARCHAR(255),                            -- « 1er week-end »
   ordre INT NOT NULL DEFAULT 0,
-  UNIQUE KEY (production_id, date),
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE
+  UNIQUE KEY (evenement_id, date),
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE
 );
 
 CREATE TABLE moment (
@@ -69,14 +71,14 @@ CREATE TABLE lieu (
 
 CREATE TABLE reservation_lieu (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  lieu_id INT NOT NULL, structure_id INT NULL, production_id INT NOT NULL,
+  lieu_id INT NOT NULL, structure_id INT NULL, evenement_id INT NOT NULL,
   debut DATETIME, fin DATETIME,
   objet VARCHAR(255),                              -- concert, repli, cuisine, réunion
   statut ENUM('a_demander','demandee','validee_paroisse','signee_mairie','confirmee','refusee') NOT NULL DEFAULT 'a_demander',
   convention BOOLEAN NOT NULL DEFAULT FALSE,
   FOREIGN KEY (lieu_id) REFERENCES lieu(id),
   FOREIGN KEY (structure_id) REFERENCES structure(id) ON DELETE SET NULL,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE
 );
 
 -- ============ Artistique ============
@@ -97,27 +99,29 @@ CREATE TABLE groupe_contact (
   FOREIGN KEY (personne_id) REFERENCES personne(id) ON DELETE CASCADE
 );
 
-CREATE TABLE projet (
+-- Une production peut combiner plusieurs dates et plusieurs types (résidence + 2 concerts) :
+-- les types sont portés par les séances.
+CREATE TABLE production (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL,
+  evenement_id INT NOT NULL,
   titre VARCHAR(255) NOT NULL,
-  type ENUM('concert','residence','action_culturelle','cine_concert','animation','autre') NOT NULL,
+  nature VARCHAR(255),                             -- libellé libre (« création », « ciné-concert »…)
   programme TEXT, duree VARCHAR(50),
   referent_id INT NULL,
   statut ENUM('idee','option','confirme','annule') NOT NULL DEFAULT 'option',
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (referent_id) REFERENCES personne(id) ON DELETE SET NULL
 );
 
 CREATE TABLE participation (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  projet_id INT NOT NULL, groupe_id INT NOT NULL,
+  production_id INT NOT NULL, groupe_id INT NOT NULL,
   role VARCHAR(255),
   pros_h INT DEFAULT 0, pros_f INT DEFAULT 0, pros_autre INT DEFAULT 0,
   amateurs_h INT DEFAULT 0, amateurs_f INT DEFAULT 0, amateurs_autre INT DEFAULT 0,
   besoins_techniques TEXT,
-  UNIQUE KEY (projet_id, groupe_id),
-  FOREIGN KEY (projet_id) REFERENCES projet(id) ON DELETE CASCADE,
+  UNIQUE KEY (production_id, groupe_id),
+  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
   FOREIGN KEY (groupe_id) REFERENCES groupe(id)
 );
 
@@ -133,13 +137,13 @@ CREATE TABLE contrat (
 
 CREATE TABLE seance (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  projet_id INT NOT NULL,
+  production_id INT NOT NULL,
   type ENUM('concert','generale','repetition','atelier','scolaire','residence','rencontre','autre') NOT NULL,
   debut DATETIME NOT NULL, fin DATETIME,
   lieu_id INT NULL, lieu_repli_id INT NULL, loge_id INT NULL,
   jauge INT, gratuit BOOLEAN DEFAULT FALSE, tarif VARCHAR(100),
   statut ENUM('prevue','reportee','annulee') NOT NULL DEFAULT 'prevue',
-  FOREIGN KEY (projet_id) REFERENCES projet(id) ON DELETE CASCADE,
+  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
   FOREIGN KEY (lieu_id) REFERENCES lieu(id) ON DELETE SET NULL,
   FOREIGN KEY (lieu_repli_id) REFERENCES lieu(id) ON DELETE SET NULL,
   FOREIGN KEY (loge_id) REFERENCES lieu(id) ON DELETE SET NULL
@@ -162,7 +166,7 @@ CREATE TABLE vehicule (
 
 CREATE TABLE trajet (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL,
+  evenement_id INT NOT NULL,
   participant_type ENUM('groupe','personne') NOT NULL, participant_id INT NOT NULL,
   sens ENUM('arrivee','depart','run') NOT NULL,
   mode ENUM('train','avion','voiture_asso','voiture_pretee','autonome','minibus','autre') NOT NULL,
@@ -172,21 +176,21 @@ CREATE TABLE trajet (
   nb_personnes INT,
   chauffeur_id INT NULL, vehicule_id INT NULL,
   remboursement_km BOOLEAN DEFAULT FALSE,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (chauffeur_id) REFERENCES personne(id) ON DELETE SET NULL,
   FOREIGN KEY (vehicule_id) REFERENCES vehicule(id) ON DELETE SET NULL
 );
 
 CREATE TABLE sejour (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL,
+  evenement_id INT NOT NULL,
   participant_type ENUM('groupe','personne') NOT NULL, participant_id INT NOT NULL,
   lieu_id INT NOT NULL,
   arrivee DATE NOT NULL, depart DATE NOT NULL,     -- nuitées = arrivee .. depart - 1
   nb_personnes INT NOT NULL DEFAULT 1,
   chambres VARCHAR(255), petit_dejeuner VARCHAR(255),
   statut ENUM('a_trouver','option','reserve','confirme') NOT NULL DEFAULT 'a_trouver',
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (lieu_id) REFERENCES lieu(id)
 );
 
@@ -225,20 +229,20 @@ CREATE TABLE equipe (
 
 CREATE TABLE poste (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL, equipe_id INT NULL,
+  evenement_id INT NOT NULL, equipe_id INT NULL,
   nom VARCHAR(255) NOT NULL, ordre INT NOT NULL DEFAULT 0,
   global BOOLEAN NOT NULL DEFAULT FALSE,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (equipe_id) REFERENCES equipe(id) ON DELETE SET NULL
 );
 
 CREATE TABLE benevole (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  personne_id INT NOT NULL, production_id INT NOT NULL,
+  personne_id INT NOT NULL, evenement_id INT NOT NULL,
   statut VARCHAR(50), commentaire TEXT,
-  UNIQUE KEY (personne_id, production_id),
+  UNIQUE KEY (personne_id, evenement_id),
   FOREIGN KEY (personne_id) REFERENCES personne(id) ON DELETE CASCADE,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE
 );
 
 CREATE TABLE disponibilite (
@@ -281,12 +285,12 @@ CREATE TABLE affectation (
 -- ============ Pilotage ============
 CREATE TABLE activite (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL,
+  evenement_id INT NOT NULL,
   libelle VARCHAR(500) NOT NULL,
   debut DATETIME NOT NULL, fin DATETIME,
   piste VARCHAR(100),                              -- prog, technique, prod, billetterie, ou nom de groupe
   lieu_id INT NULL, responsable_id INT NULL, seance_id INT NULL, trajet_id INT NULL,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (lieu_id) REFERENCES lieu(id) ON DELETE SET NULL,
   FOREIGN KEY (responsable_id) REFERENCES personne(id) ON DELETE SET NULL,
   FOREIGN KEY (seance_id) REFERENCES seance(id) ON DELETE SET NULL,
@@ -298,18 +302,18 @@ CREATE TABLE modele_action (
   domaine VARCHAR(100) NOT NULL,                   -- relations artistes, hébergement, lieux, SACEM, bénévoles, technique
   libelle VARCHAR(500) NOT NULL,
   decalage_jours INT NOT NULL,                     -- J-6M = -180, J-15 = -15, J+1 = 1
-  type_projet VARCHAR(50) NULL
+  type_seance VARCHAR(50) NULL
 );
 
 CREATE TABLE action (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NOT NULL,
+  evenement_id INT NOT NULL,
   titre VARCHAR(500) NOT NULL, domaine VARCHAR(100),
   cible_type VARCHAR(50) NULL, cible_id INT NULL,  -- polymorphe, comme les notes
   responsable_id INT NULL, echeance DATE,
   statut ENUM('a_faire','en_cours','fait','abandonne') NOT NULL DEFAULT 'a_faire',
   modele_id INT NULL,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (responsable_id) REFERENCES personne(id) ON DELETE SET NULL,
   FOREIGN KEY (modele_id) REFERENCES modele_action(id) ON DELETE SET NULL,
   KEY (cible_type, cible_id)
@@ -334,7 +338,7 @@ CREATE TABLE tag (
 
 CREATE TABLE note (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  production_id INT NULL,
+  evenement_id INT NULL,
   titre VARCHAR(255),
   contenu_json JSON,                               -- document de l'éditeur riche (TipTap / ProseMirror)
   contenu_html MEDIUMTEXT,                         -- rendu pour PDF / feuilles de route
@@ -344,7 +348,7 @@ CREATE TABLE note (
   valide_du DATE NULL, valide_au DATE NULL,
   cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   modifie_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (production_id) REFERENCES production(id) ON DELETE CASCADE,
+  FOREIGN KEY (evenement_id) REFERENCES evenement(id) ON DELETE CASCADE,
   FOREIGN KEY (auteur_id) REFERENCES personne(id) ON DELETE SET NULL
 );
 
@@ -385,7 +389,7 @@ CREATE TABLE piece_jointe (
 --               WHERE x.note_id = n.id AND y.categorie = 'destination' AND y.ref_id = :dest)
 --   AND (t.categorie <> 'poste' OR t.ref_id IN (SELECT poste_id FROM affectation WHERE benevole_id = :b)
 --        OR t.libelle = 'Tous les postes')
---   AND ( (nc.cible_type = 'production' AND nc.cible_id = :production)
+--   AND ( (nc.cible_type = 'evenement' AND nc.cible_id = :evenement)
 --      OR (nc.cible_type = 'moment' AND nc.cible_id IN (SELECT moment_id FROM affectation WHERE benevole_id = :b))
 --      OR (nc.cible_type = 'seance' AND nc.cible_id IN (...séances des moments affectés...))
 --      OR ... );
