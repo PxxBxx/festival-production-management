@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèle de données LEM</title>
+<meta name="claude:search" content="Étude du modèle de données pour gérer la production d'un festival de musique et de sa saison culturelle : schéma entité-relation interactif, explication de chaque entité, mécanisme de notes enrichies avec tags et maquette cliquable d'un générateur de feuilles de route. Ressemble à une documentation d'architecture de base de données avec un diagramme ER.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1b1e);--ink:light-dark(#13201f,#e6eeed);--mut:light-dark(#566664,#9fb2b0);
+--card:light-dark(#ffffff,#13262a);--soft:light-dark(#f1f5f4,#162d31);--line:light-dark(#c8d3d1,#2f4649);
+--teal:#0f5f6b;--teal2:light-dark(#0f5f6b,#5fc1cc);--acc:#e8553d;--acc2:light-dark(#c63f28,#ff8a73);
+--c-cadre:light-dark(#0f5f6b,#4fb3bf);--c-art:light-dark(#c63f28,#ff8a73);--c-log:light-dark(#a86a00,#e8b04a);
+--c-ben:light-dark(#5544b0,#a597ff);--c-pil:light-dark(#4a5568,#a9b4c4);--c-ann:light-dark(#8e2f68,#e48bc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--teal2)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.band{background:var(--teal);color:#fff;padding-bottom:28px}
+header p{color:#dcefee;font-size:17px}
+header .kick{font-weight:600;color:#fff;opacity:.85;margin-bottom:8px}
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:18px}
+nav.scroll a{flex:none;color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:99px;padding:8px 14px;font-size:14px}
+nav.scroll a:hover{background:#ffffff22}
+.scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px;font-size:14px;color:var(--mut)}
+.chips span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.diagram{border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.diagram svg{display:block;width:100%;min-width:1080px;height:auto;color:var(--ink)}#nt{min-width:880px}
+svg text{font-family:Inter,system-ui,sans-serif}
+.ent{cursor:pointer}
+.ent:focus{outline:none}.ent:focus rect.b{stroke:var(--acc);stroke-width:3}
+.ent rect.b{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.ent.on rect.b{stroke:var(--acc);stroke-width:3}
+.ent.dim{opacity:.35}
+.edge{fill:none;stroke:var(--mut);stroke-width:1.3}
+.edge.on{stroke:var(--acc);stroke-width:2.6}
+.edge.dim{opacity:.25}
+.elab{font-size:11px;fill:var(--mut);paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}
+.elab.on{fill:var(--acc2);font-weight:600}
+.elab.dim{opacity:.3}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:20px;padding:22px;border-radius:10px;background:var(--soft);border-left:6px solid var(--k,var(--teal))}
+.panel h3{font-size:24px;margin-bottom:4px}
+.panel .tag{font-size:13px;font-weight:600;color:var(--k)}
+.panel ul{margin:0;padding-left:18px}
+.panel li{margin:2px 0}
+.panel .src{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 32px}
+.grid3 div p{font-size:15.5px}
+.num{font-family:Archivo,sans-serif;font-weight:800;font-size:44px;color:var(--acc2);line-height:1}
+.alt{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;counter-reset:s;margin:20px 0}
+.steps div{padding:16px 18px 16px 0;border-top:4px solid var(--teal2);margin-right:14px}
+.steps div::before{counter-increment:s;content:counter(s);font:800 30px Archivo,sans-serif;color:var(--teal2);display:block}
+.steps p{font-size:15px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:Archivo,sans-serif;font-size:14px;color:var(--mut);font-weight:700}
+td:first-child{font-weight:600}
+/* maquette */
+.app{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 18px 40px -24px #0006}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--teal);color:#fff;font-weight:600}
+.bar small{font-weight:400;opacity:.8}
+.body{display:grid;grid-template-columns:190px minmax(0,1fr)}
+.side{background:var(--soft);padding:14px 10px;border-right:1px solid var(--line)}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px;border-radius:7px;min-height:40px;cursor:pointer}
+.side button.on{background:var(--teal);color:#fff}
+.side button:focus-visible,.ctl select:focus-visible,.ctl input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.side{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side button{flex:none;width:auto}}
+.main{padding:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-bottom:16px}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+.ctl select{font:inherit;font-size:16px;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.ctl .ck{flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink)}
+.ctl .ck input{width:20px;height:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.col h4{font:700 15px Archivo,sans-serif;margin:0 0 10px;color:var(--mut)}
+.note{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.note.out{opacity:.42}
+.note.in{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.note b{display:block;font-size:15px}
+.note p{font-size:14.5px;margin:4px 0 8px}
+.note .why{font-size:13px;color:var(--acc2);font-weight:600}
+.tg{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:99px;margin:2px 4px 2px 0;border:1px solid var(--line);color:var(--mut)}
+.tg.t{border-color:var(--c-cadre);color:var(--c-cadre)}
+.tg.d{background:var(--c-ben);border-color:var(--c-ben);color:#fff}
+.tg.p{border-color:var(--c-art);color:var(--c-art)}
+.tg.th{border-style:dashed}
+.tg.hit{background:var(--acc);border-color:var(--acc);color:#fff}
+.doc{border:1px solid var(--line);border-radius:9px;padding:18px 20px;background:light-dark(#fff,#0f2124)}
+.doc h5{font:800 20px Archivo,sans-serif;margin:0 0 2px}
+.doc .who{font-size:14px;color:var(--mut);margin-bottom:12px}
+.doc h6{font:700 15px Archivo,sans-serif;margin:16px 0 6px;padding-top:10px;border-top:1px solid var(--line);color:var(--teal2)}
+.doc .it{margin:0 0 10px;font-size:14.5px}
+.doc .it i{font-style:normal;color:var(--mut);font-size:13px}
+.doc svg{width:100%;max-width:320px;height:auto;display:block;margin:6px 0;border-radius:6px}
+.empty{color:var(--mut);font-size:15px;padding:20px 0}
+.mock-note{font-size:13px;color:var(--mut);margin-top:10px}
+.view[hidden]{display:none}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kv div{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.kv div span{display:block;color:var(--mut);font-size:12.5px}
+.tl{margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.tl li span{color:var(--mut)}
+ul.q li{margin-bottom:8px;max-width:75ch}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.ent,.edge{transition:opacity .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="in">
+<div class="kick">Labeaume en Musiques · étude du modèle de données · décembre 2026</div>
+<h1>Un seul modèle pour produire le festival et les Quartiers de Saison</h1>
+<p>Proposition : une <strong>Production</strong> (Festival 2026, QS 2026-2027) regroupe des <strong>Projets</strong> portés par des <strong>Groupes</strong> et joués en <strong>Séances</strong> dans des <strong>Lieux</strong>. Hébergement, repas et transports pointent vers un groupe ou une personne. Les bénévoles reprennent le modèle du site actuel. Et une <strong>Note</strong> riche, taguée, peut s'accrocher à n'importe quelle entité : c'est elle qui alimente les feuilles de route.</p>
+<nav class="scroll" aria-label="Sections">
+<a href="#schema">Schéma</a><a href="#principes">Principes</a><a href="#notes">Les notes</a><a href="#maquette">Maquette</a><a href="#existant">Reprise de l'existant</a><a href="#questions">À valider</a>
+</nav>
+</div>
+</header>
+
+<section class="band" id="schema">
+<div class="in">
+<h2>Le schéma : 28 entités métier, plus 6 pour les notes</h2>
+<div class="chips">
+<span style="--k:var(--c-cadre)">Cadre temporel</span>
+<span style="--k:var(--c-art)">Artistique</span>
+<span style="--k:var(--c-log)">Logistique</span>
+<span style="--k:var(--c-ann)">Annuaire et lieux</span>
+<span style="--k:var(--c-ben)">Bénévoles</span>
+<span style="--k:var(--c-pil)">Pilotage</span>
+</div>
+<div class="diagram scroll"><svg id="er" role="img" aria-label="Schéma entité-relation : Production, Projet, Groupe, Séance, Lieu, logistique, bénévoles et pilotage"></svg></div>
+<p class="hint">Cliquez une entité pour voir ses champs, ses relations et d'où viennent ses données. Les « → » sont des clés vers une autre entité, non tracées pour garder le schéma lisible.</p>
+<div class="panel" id="panel" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="band alt" id="principes">
+<div class="in">
+<h2>Six choix qui structurent tout le reste</h2>
+<div class="grid3">
+<div><h3>Une production = une édition</h3><p>Festival 2026 et Quartiers de Saison 2026-2027 sont deux Productions d'un même modèle, distinguées par leur type. Un concert QS est un Projet à une ou deux Séances ; une résidence de festival est un Projet à dix Séances. Les onglets « 1 événement QS » et la ligne « 1 groupe » du festival deviennent la même fiche.</p></div>
+<div><h3>Le groupe est l'unité artistique</h3><p>Pas d'entité « artiste » : un soliste est un groupe d'une personne. Les individus (musiciens, booker, chargée d'admin) sont des Personnes rattachées au groupe avec un rôle. Les effectifs pros/amateurs par genre, utiles aux bilans, sont portés par la Participation d'un groupe à un projet.</p></div>
+<div><h3>Une grille Jour × Moment partagée</h3><p>Le site bénévoles découpe déjà chaque jour en moments (matin, midi, aprem, soir). On garde cette grille pour les disponibilités, besoins et affectations, mais aussi pour les repas (midi/soir) et les nuitées. Les heures précises vivent sur les Séances, Activités et Trajets.</p></div>
+<div><h3>La logistique vise un « participant »</h3><p>Un Séjour, un Convive ou un Trajet concerne soit un groupe entier (Akutuk, 3 personnes), soit une personne (le régisseur, un stagiaire, le chauffeur). Un seul champ « participant » évite de dupliquer les tableaux artistes / techniciens / équipe des tableurs.</p></div>
+<div><h3>Une personne, plusieurs casquettes</h3><p>Le même annuaire contient l'équipe LEM, les contacts des groupes, des mairies et paroisses, les hébergeurs et les bénévoles. Une bénévole qui héberge des artistes n'existe qu'une fois. Le profil Bénévole s'ajoute à la Personne.</p></div>
+<div><h3>Les notes remplacent le texte libre</h3><p>Les colonnes « Infos », « Replis », « Remarques », les tables details / informations du site bénévoles : tout devient Note, attachée à l'entité concernée et taguée pour un poste ou une destination. Une feuille de route n'est plus rédigée, elle est assemblée.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="notes">
+<div class="in">
+<h2>La Note : texte riche, pièces jointes, tags, et n'importe quelle cible</h2>
+<p>Une note porte un contenu riche (texte mis en forme, capture de plan, photo) et des pièces jointes. Elle peut viser une ou plusieurs entités (un plan d'accès concerne à la fois le Lieu et la Séance). Ses tags sont typés : un tag « poste » renvoie à un vrai Poste, un tag « destination » à un gabarit de document. Une note sans tag de destination reste interne.</p>
+<div class="diagram scroll"><svg id="nt" role="img" aria-label="Note reliée à toute entité par Cible de note, à ses pièces jointes, et à des tags qui référencent un Poste, une Équipe ou une Destination"></svg></div>
+<h3 style="margin-top:28px">Comment une feuille de route se construit</h3>
+<div class="steps">
+<div><p><strong>Choisir la destination et le destinataire</strong> : « Feuille de route bénévole » pour une bénévole affectée à la buvette le 29 mai.</p></div>
+<div><p><strong>Calculer le périmètre</strong> à partir de ses affectations : postes, jours, moments, séances et lieux concernés, plus la production.</p></div>
+<div><p><strong>Lister les tags éligibles</strong> : la destination, ses postes, leurs équipes, et le tag « Tous les postes ».</p></div>
+<div><p><strong>Retenir les notes diffusables</strong> dont une cible est dans le périmètre et un tag dans la liste.</p></div>
+<div><p><strong>Assembler</strong> par jour puis par moment, avec les sections du gabarit, et exporter en PDF ou en page web.</p></div>
+</div>
+<p>C'est exactement ce que fait aujourd'hui roadbook_export.php avec ses informations générales, détails du jour, détails par poste et postes « globaux », mais généralisé à toutes les entités et à d'autres destinataires : groupes, techniciens, hébergeurs, équipe cuisine.</p>
+</div>
+</section>
+
+<section class="band alt" id="maquette">
+<div class="in">
+<h2>Maquette : le générateur de feuilles de route</h2>
+<p>Choisissez une destination, un poste ou un jour : les notes retenues s'allument à gauche et la feuille de route se compose à droite. Le second écran montre une fiche Séance avec ce qui s'y rattache.</p>
+<div class="app">
+<div class="bar">LEM Production <small>· Festival 2026</small></div>
+<div class="body">
+<div class="side" role="tablist" aria-label="Écrans de la maquette">
+<button id="tab-fdr" class="on" role="tab" aria-selected="true">Feuilles de route</button>
+<button id="tab-seance" role="tab" aria-selected="false">Fiche séance</button>
+</div>
+<div class="main">
+<div class="view" id="v-fdr">
+<div class="ctl">
+<label for="f-dest">Destination<select id="f-dest"></select></label>
+<label for="f-poste" id="l-poste">Poste<select id="f-poste"></select></label>
+<label for="f-jour">Jour<select id="f-jour"></select></label>
+<label class="ck" for="f-int"><input type="checkbox" id="f-int"> Voir aussi les notes internes</label>
+</div>
+<div class="two">
+<div class="col"><h4 id="c-count">Notes</h4><div id="list"></div></div>
+<div class="col"><h4>Aperçu</h4><div class="doc" id="doc"></div></div>
+</div>
+</div>
+<div class="view" id="v-seance" hidden>
+<h3>Akutuk · Origins</h3>
+<div class="kv">
+<div><span>Projet</span>Akutuk, percussions aquatiques</div>
+<div><span>Séance</span>Concert · ven. 29 mai, 20h–20h50</div>
+<div><span>Lieu</span>Plage de la Turlure</div>
+<div><span>Repli</span>Report au 31 mai 12h, sinon Ranchisses</div>
+<div><span>Jauge</span>200</div>
+<div><span>Contrat</span>SACD, pas de SACEM</div>
+</div>
+<div class="two">
+<div class="col"><h4>Logistique liée</h4>
+<ul class="tl">
+<li><span>Séjour</span>3 singles chez Michel Barnaud, 28 → 31 mai, petits-déjeuners</li>
+<li><span>Repas</span>28 mai soir, chez Barnaud, 3 couverts, pas de régime</li>
+<li><span>Activité</span>28 mai 17h30, générale sur site</li>
+<li><span>Séance</span>30 mai 16h30, atelier femmes et enfants</li>
+<li><span>Besoin</span>Accueil artistes · 29 mai soir · 2 bénévoles</li>
+</ul></div>
+<div class="col"><h4>Notes attachées</h4><div id="snotes"></div></div>
+</div>
+</div>
+<p class="mock-note">Exemples tirés des tableurs de production 2026, simplifiés pour la maquette.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="existant">
+<div class="in">
+<h2>Chaque onglet existant trouve sa place</h2>
+<p>Rien de ce qui est suivi aujourd'hui ne se perd : chaque onglet des deux tableurs et chaque table du site bénévoles correspond à une ou plusieurs entités.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Source</th><th>Contenu</th><th>Devient</th></tr></thead>
+<tbody id="map"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="questions">
+<div class="in">
+<h2>À valider avant de passer au développement</h2>
+<ul class="q">
+<li><strong>Bénévoles par production ou par saison ?</strong> Le modèle rattache le profil Bénévole à une Production. Si les mêmes bénévoles suivent QS et festival, on rattache plutôt à une année et on garde dispos et affectations par production.</li>
+<li><strong>Jusqu'où suivre l'argent ?</strong> Le modèle prévoit le montant du contrat et le nombre de repas à régler. Un vrai suivi budgétaire (cachets, frais, refacturation au département) serait un domaine en plus.</li>
+<li><strong>Lien polymorphe pour les notes.</strong> Recommandé : une table Cible de note (type + id), simple et ouverte à toute entité. L'alternative, une table de liaison par entité, garantit l'intégrité en base mais multiplie les tables. Le choix dépend du framework retenu.</li>
+<li><strong>Format du texte riche.</strong> Recommandé : éditeur de type TipTap/ProseMirror, contenu stocké en JSON et rendu HTML gardé pour les PDF ; les images collées deviennent des Pièces jointes.</li>
+<li><strong>Tags libres ou fermés ?</strong> Recommandé : tags « poste », « équipe » et « destination » générés depuis les vraies entités, et tags « thème » libres (admin, sécurité, accès…).</li>
+<li><strong>Reprise du site bénévoles.</strong> Ses tables se migrent presque une pour une ; les historiques 2025 et 2026 peuvent être importés comme productions passées.</li>
+<li><strong>Droits.</strong> Le site actuel a un mode lecture seule. Faut-il des rôles par domaine (production, cuisine, technique, coordination bénévoles) ?</li>
+</ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="in">Sources étudiées : « LEM Production Festival 2026 » (10 onglets), « QS 26-27 - Production » (16 onglets), le dépôt festival-management (schema.sql, roadbooks), la maquette de première étude. Le site festival.ardcode.fr n'a pas été ouvert en mode connecté : son modèle vient du dépôt.</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CL={cadre:['Cadre temporel','--c-cadre'],art:['Artistique','--c-art'],log:['Logistique','--c-log'],ann:['Annuaire et lieux','--c-ann'],ben:['Bénévoles','--c-ben'],pil:['Pilotage','--c-pil']};
+
+const E=[
+{id:'production',n:'Production',c:'cadre',x:0,y:0,f:['nom · « Festival 2026 »','type : festival | QS','saison · début · fin','statut'],d:"Une édition : le festival annuel ou une saison de Quartiers de Saison. Tout le reste s'y rattache, ce qui permet d'archiver une année et d'en dupliquer la structure.",o:"Titre des deux tableurs ; dates du site bénévoles."},
+{id:'projet',n:'Projet',c:'art',x:1,y:0,f:['→ production','titre · programme','type : concert | résidence','  | AC | ciné-concert | anim.','durée · statut','→ référent LEM'],d:"Ce que LEM programme : un concert, une résidence de création, une action culturelle, une animation. Un projet peut réunir plusieurs groupes (Berlioz : harmonie + Poco Assaï + chœurs).",o:"Onglet Production (1 ligne), GLOBAL QS (1 ligne), onglets par événement QS, Prod Animation."},
+{id:'participation',n:'Participation',c:'art',x:2,y:0,f:['→ projet · → groupe','rôle dans le projet','pros H / F / autre','amateurs H / F / autre','besoins techniques'],d:"Le lien entre un groupe et un projet. Porte les effectifs par catégorie et genre, demandés dans les bilans, et les besoins propres au groupe.",o:"Colonnes NB musiciens pros / amateurs (Contacts art., GLOBAL QS)."},
+{id:'groupe',n:'Groupe',c:'art',x:3,y:0,f:['nom','discipline · esthétique','effectif habituel','→ contact principal','contacts n–n (rôle)'],d:"L'unité artistique. Un artiste seul forme son propre groupe. Les membres et contacts sont des Personnes reliées avec un rôle (musicien, booker, admin, technicien son).",o:"Contacts art., Contact artistes QS, colonne « Ensemble »."},
+{id:'personne',n:'Personne',c:'ann',x:4,y:0,f:['nom · prénom','téléphone · email','fonction','→ structure','régime alimentaire','rôles : équipe | bénévole |','  hébergeur | contact'],d:"L'annuaire unique : équipe LEM, contacts des groupes, élus et paroisses, hébergeurs, bénévoles, techniciens. Une personne peut cumuler les rôles.",o:"Autres contacts, Contacts art., bloc « Contact Labeaume en Musiques » des FDR, table benevoles."},
+{id:'structure',n:'Structure',c:'ann',x:5,y:0,f:['nom','type : mairie | paroisse |','  agence | traiteur | école','adresse','téléphone · email'],d:"Organisation avec laquelle on traite : mairie, paroisse, agence de booking, hôtel, traiteur, école de musique, partenaire.",o:"Autres contacts (Mairies, Paroisses, Autres salles), colonne Structures."},
+{id:'jour',n:'Jour',c:'cadre',x:0,y:1,f:['→ production','date','libellé · « 1er week-end »','ordre'],d:"Un jour de la production, avec un libellé facultatif. Base des grilles bénévoles, repas et nuitées.",o:"Table dates du site bénévoles, colonnes de date des onglets Planning, Hébergement, Repas."},
+{id:'seance',n:'Séance',c:'art',x:1,y:1,f:['→ projet','type : concert | générale |','  atelier | scolaire | répét.','début · fin','→ lieu · → repli · → loge','jauge · tarif / gratuit','statut : prévue | reportée…'],d:"Une occurrence datée et localisée d'un projet. Porte le lieu de repli, la loge, la jauge et le statut (report, annulation sèche).",o:"Colonnes Dates/lieux, Planning, Replis, Jauge, Loges ; GLOBAL QS Horaires, Lieux."},
+{id:'contrat',n:'Contrat',c:'art',x:2,y:1,f:['→ participation','type : cession | travail |','  convention','montant · statut','SACEM / SACD · DUE'],d:"Le volet administratif d'une participation : type de contrat, montant, avancement, déclarations.",o:"Colonnes Contrat, Conventions, Admin ; ADMIN de GLOBAL QS ; DECLARATION SACEM du rétroplanning."},
+{id:'trajet',n:'Trajet',c:'log',x:3,y:1,f:['voyageurs → participant','sens : arrivée | départ | run','mode : train | avion | voiture','départ : lieu, heure','arrivée : lieu, heure','n° de train / vol','→ chauffeur · → véhicule'],d:"Un déplacement : arrivée en gare, vol, run entre hébergement et lieu de concert. Le chauffeur est une Personne (souvent bénévole).",o:"Colonne Transport, lignes d'arrivée de l'onglet Planning, Transports / runner de GLOBAL QS."},
+{id:'vehicule',n:'Véhicule',c:'log',x:4,y:1,f:['nom · voiture de l\'asso','places','propriétaire · prêt'],d:"Voiture de l'association, minibus, voiture prêtée à un groupe le temps d'une résidence.",o:"Mentions « voiture asso » dans Planning et Production."},
+{id:'lieu',n:'Lieu',c:'ann',x:5,y:1,f:['nom','type : salle | église | plein air','  | hébergement | cuisine | loge','adresse · GPS · lien carte','jauge','→ lieu parent · → structure'],d:"Tout endroit : salle, église, plage, gîte, maison d'hébergeur, cuisine, loge. Un lieu peut en contenir d'autres (Maison de Labeaume > salle du fond).",o:"Colonnes Lieux, Hébergement, Replis ; blocs Lieux des FDR (adresse, GPS, lien Maps)."},
+{id:'moment',n:'Moment',c:'cadre',x:0,y:2,f:['→ jour','nom : matin | midi | aprem | soir','heure début · fin','ordre'],d:"Une tranche de la journée. Disponibilités, besoins, affectations et repas s'expriment en Jour × Moment.",o:"Table moments_dates du site bénévoles ; lignes Matin / Midi / Aprem / Soir de Planning."},
+{id:'activite',n:'Activité',c:'pil',x:1,y:2,f:['libellé · début · fin','piste : prog | technique |','  prod | billetterie | groupe','→ lieu · → responsable','→ séance / trajet (option.)'],d:"Tout ce qui se planifie sans être une séance : accueil, courses, montage, réunion, remise de clés. La piste reprend les colonnes du planning général.",o:"Onglet Planning (colonnes Technique, PROD Équipe, Billetterie, groupes), colonnes Prod/logistique des FDR."},
+{id:'invitation',n:'Invitation',c:'art',x:2,y:2,f:['→ séance','bénéficiaire → participant','nombre','règle appliquée'],d:"Places offertes : 2 par artiste, 10 maximum par groupe, 2 par bénévole sur la saison, places pour les hébergeurs.",o:"Règles invitations (choses à faire prod, GLOBAL QS), mentions « places pour les hébergeurs »."},
+{id:'sejour',n:'Séjour',c:'log',x:3,y:2,f:['occupant → participant','→ lieu d\'hébergement','arrivée · départ · nb pers.','chambres · petit-déjeuner','statut'],d:"Un hébergement continu pour un groupe ou une personne. Le nombre de nuitées par jour se calcule ; si l'effectif change, on crée un second séjour.",o:"Onglet Hébergement (grille nuits), colonne Hébergement, blocs Hébergement des FDR."},
+{id:'repas',n:'Repas',c:'log',x:4,y:2,f:['→ moment (midi | soir)','→ lieu','mode : bénévoles | resto |','  traiteur | foodtruck | auto.','→ prestataire · heure'],d:"Un service de repas à un moment donné, dans un lieu, avec son mode de gestion (les couleurs des tableurs deviennent un champ).",o:"details repas, Recap Repas (codes couleur Rousselonge, Barnaud, Réca, itinérance)."},
+{id:'reservation',n:'Résa de lieu',c:'ann',x:5,y:2,f:['→ lieu · → structure','période · objet','statut : demandée | validée','  paroisse | signée mairie','convention · clés'],d:"La mise à disposition d'un lieu et son circuit d'autorisation (paroisse puis mairie), avec convention et remise des clés.",o:"Autres contacts (suivi des demandes paroisses et mairies), rétroplanning « Lieux et relation mairie »."},
+{id:'dispo',n:'Disponibilité',c:'ben',x:0,y:3,f:['→ bénévole · → moment','statut','commentaire'],d:"Ce que le bénévole a déclaré pour chaque moment.",o:"matrix_disponibilites."},
+{id:'benevole',n:'Bénévole',c:'ben',x:1,y:3,f:['→ personne','→ production','statut · commentaire','invitations de saison'],d:"Le profil bénévole d'une Personne pour une production.",o:"Table benevoles (nom seul aujourd'hui)."},
+{id:'affectation',n:'Affectation',c:'ben',x:2,y:3,f:['→ bénévole · → poste','→ moment','→ séance (optionnel)','chef d\'équipe'],d:"Qui fait quoi, quand. Le lien optionnel à une séance sert les QS, où le planning bénévoles est propre à chaque concert.",o:"Table affectations ; colonnes « Planning bénévoles » des onglets QS."},
+{id:'besoin',n:'Besoin',c:'ben',x:3,y:3,f:['→ poste · → moment','→ séance (optionnel)','nombre requis'],d:"Combien de bénévoles il faut sur un poste à un moment donné.",o:"Table capacites."},
+{id:'convive',n:'Convive',c:'log',x:4,y:3,f:['→ repas','convive → participant','  ou catégorie TEC | ÉQUIPE','nombre · régimes','à emporter · à régler'],d:"Qui mange à un repas, combien, avec quels régimes (2 végétariens, 1 sans gluten). Les totaux ART / TEC / ÉQUIPE se calculent.",o:"Grilles details repas et Recap Repas, colonne Régimes spéciaux."},
+{id:'action',n:'Action',c:'pil',x:5,y:3,f:['titre · domaine','cible → toute entité','→ responsable · échéance','statut','→ modèle'],d:"Une tâche à faire, rattachée à n'importe quelle entité (comme une note), avec un responsable et une échéance.",o:"choses à faire prod, mentions « A voir », « Mettre à jour avec… »."},
+{id:'preference',n:'Préférence',c:'ben',x:0,y:4,f:['→ bénévole · → poste','niveau'],d:"L'intérêt d'un bénévole pour un poste.",o:"Table preferences."},
+{id:'poste',n:'Poste',c:'ben',x:1,y:4,f:['→ production · → équipe','nom · ordre','global (concerne tous)'],d:"Un poste bénévole : buvette, accueil artistes, runs, cuisine… « Global » signale un poste dont les consignes s'adressent à tous.",o:"Table postes."},
+{id:'equipe',n:'Équipe',c:'ben',x:2,y:4,f:['nom : cuisine | accueil |','  technique | buvette','→ référent'],d:"Regroupe les postes par commission, comme dans les FDR QS (équipe cuisine, accueil public, accueil artistes, technique).",o:"Blocs EQUIPE des onglets QS ; nouveau par rapport au site bénévoles."},
+{id:'modele',n:'Modèle d\'action',c:'pil',x:5,y:4,f:['domaine · libellé','décalage : J-6M | J-15 | J+1','type de projet concerné'],d:"Le rétroplanning type : à la création d'un projet, ses actions sont générées avec des échéances calculées depuis la première séance.",o:"Onglet Rétroplanning prod coordo-QS."}
+];
+const W=224,SX=262,X0=24,RT=[34,272,510,748,986],LH=16.5;
+const byId={};E.forEach(e=>{e.w=W;e.h=34+e.f.length*LH+8;e.L=X0+e.x*SX;e.T=RT[e.y];byId[e.id]=e});
+const cx=c=>X0+c*SX+W/2, gy=r=>RT[r]+200, gx=c=>X0+c*SX+W+19;
+const R=[
+['production','projet','1–n'],['projet','participation','1–n'],['groupe','participation','1–n'],['groupe','personne','n–n contacts'],['personne','structure','n–1'],
+['production','jour','1–n'],['jour','moment','1–n'],['projet','seance','1–n'],['participation','contrat','1–n'],
+['seance','lieu','lieu · repli · loge',[[cx(1)+60,gy(1)],[cx(5),gy(1)]]],
+['lieu','structure','gestionnaire'],['trajet','vehicule','n–1'],['trajet','personne','chauffeur'],
+['activite','seance','0..1'],['invitation','seance','n–1'],['sejour','lieu','n–1'],['repas','lieu','n–1'],
+['repas','moment','midi · soir',[[cx(4)-40,gy(2)-12],[cx(0)+60,gy(2)-12]]],
+['reservation','lieu','n–1'],['repas','convive','1–n'],['action','modele','généré depuis'],
+['benevole','personne','1–1',[[cx(1),gy(2)+12],[gx(3),gy(2)+12],[gx(3),gy(0)],[cx(4),gy(0)]]],
+['dispo','benevole','n–1'],['dispo','moment','n–1'],['affectation','benevole','n–1'],['affectation','poste','n–1'],
+['besoin','poste','n–1'],['poste','equipe','n–1'],['preference','benevole','n–1'],['preference','poste','n–1']
+];
+
+function port(b,p){ // point on box b border toward p
+ const x0=b.L,x1=b.L+b.w,y0=b.T,y1=b.T+b.h;
+ if(p[0]>=x0&&p[0]<=x1&&(p[1]<y0||p[1]>y1))return[p[0],p[1]<y0?y0:y1];
+ if(p[1]>=y0&&p[1]<=y1&&(p[0]<x0||p[0]>x1))return[p[0]<x0?x0:x1,p[1]];
+ const c=[x0+b.w/2,y0+b.h/2],dx=p[0]-c[0],dy=p[1]-c[1];
+ const t=Math.min(dx?b.w/2/Math.abs(dx):1e9,dy?b.h/2/Math.abs(dy):1e9);
+ return[c[0]+dx*t,c[1]+dy*t];
+}
+const ctr=b=>[b.L+b.w/2,b.T+b.h/2];
+function draw(svg,ents,rels,vw,vh,extra){
+ let s='';
+ rels.forEach((r,i)=>{
+  const a=ents[r[0]],b=ents[r[1]],wp=r[3]||[];
+  const pts=[port(a,wp[0]||ctr(b)),...wp,port(b,wp.length?wp[wp.length-1]:ctr(a))];
+  let best=0,bi=0;for(let k=0;k<pts.length-1;k++){const d=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);if(d>best){best=d;bi=k}}
+  const m=[(pts[bi][0]+pts[bi+1][0])/2,(pts[bi][1]+pts[bi+1][1])/2];
+  s+=`<polyline class="edge" data-a="${r[0]}" data-b="${r[1]}" points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
+  s+=`<text class="elab" data-a="${r[0]}" data-b="${r[1]}" x="${m[0].toFixed(1)}" y="${(m[1]-5).toFixed(1)}" text-anchor="middle">${esc(r[2])}</text>`;
+ });
+ Object.values(ents).forEach(e=>{
+  const k=`var(${CL[e.c][1]})`;
+  s+=`<g class="ent" tabindex="0" role="button" aria-label="${esc(e.n)}" data-id="${e.id}"><rect class="b" x="${e.L}" y="${e.T}" width="${e.w}" height="${e.h}" rx="7"/>`+
+   `<path d="M${e.L} ${e.T+7}a7 7 0 0 1 7-7h${e.w-14}a7 7 0 0 1 7 7v21h-${e.w}z" fill="${k}"/>`+
+   `<text x="${e.L+12}" y="${e.T+19}" fill="#fff" font-size="14" font-weight="700">${esc(e.n)}</text>`+
+   e.f.map((f,i)=>`<text x="${e.L+12}" y="${e.T+46+i*LH}" font-size="12" fill="currentColor"${f.startsWith('→')||f.includes(' → ')?' opacity=".75"':''}>${esc(f)}</text>`).join('')+`</g>`;
+ });
+ svg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+ svg.innerHTML=s+(extra||'');
+}
+const legend=`<g font-size="13" fill="currentColor"><text x="${X0+3*SX}" y="${RT[4]+18}" font-weight="700" font-size="14">Lire le schéma</text>`+
+['Participant = un Groupe ou une Personne','(technicien, équipe, bénévole, hébergeur).','« → » = clé vers une autre entité.','Toute entité peut porter des Notes','et des Actions (voir plus bas).'].map((t,i)=>`<text x="${X0+3*SX}" y="${RT[4]+42+i*19}">${esc(t)}</text>`).join('')+`</g>`;
+const er=document.getElementById('er');
+draw(er,byId,R,X0+5*SX+W+24,RT[4]+150,legend);
+
+const panel=document.getElementById('panel');
+function sel(id){
+ const e=byId[id];
+ er.querySelectorAll('.ent').forEach(g=>{const on=g.dataset.id===id;g.classList.toggle('on',on)});
+ const nb=new Set([id]);
+ er.querySelectorAll('.edge,.elab').forEach(l=>{const on=l.dataset.a===id||l.dataset.b===id;l.classList.toggle('on',on);l.classList.toggle('dim',!on);if(on){nb.add(l.dataset.a);nb.add(l.dataset.b)}});
+ er.querySelectorAll('.ent').forEach(g=>g.classList.toggle('dim',!nb.has(g.dataset.id)));
+ const rel=R.filter(r=>r[0]===id||r[1]===id).map(r=>{const o=byId[r[0]===id?r[1]:r[0]];return `<li>${esc(o.n)} <span class="src">(${esc(r[2])})</span></li>`}).join('')||'<li>Clés indiquées par « → » dans les champs</li>';
+ panel.style.setProperty('--k',`var(${CL[e.c][1]})`);
+ panel.innerHTML=`<div><span class="tag">${esc(CL[e.c][0])}</span><h3>${esc(e.n)}</h3><p>${esc(e.d)}</p><p class="src"><strong>Vient de :</strong> ${esc(e.o)}</p></div><div><strong>Champs</strong><ul>${e.f.reduce((a,f)=>{f.startsWith('  ')&&a.length?a[a.length-1]+=' '+f.trim():a.push(f);return a},[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p style="margin-top:12px"><strong>Relations tracées</strong></p><ul>${rel}</ul></div>`;
+}
+er.addEventListener('click',ev=>{const g=ev.target.closest('.ent');if(g)sel(g.dataset.id)});
+er.addEventListener('keydown',ev=>{const g=ev.target.closest('.ent');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();sel(g.dataset.id)}});
+sel('seance');er.querySelectorAll('.dim').forEach(x=>x.classList.remove('dim'));
+
+// Note diagram
+const NX=24,NS=268,NW=230;
+const N=[
+{id:'any',n:'Toute entité',c:'pil',x:0,y:0,f:['Production · Projet · Séance','Groupe · Personne · Lieu','Jour · Moment','Séjour · Repas · Convive','Trajet · Contrat · Action','Poste · Affectation…']},
+{id:'cible',n:'Cible de note',c:'pil',x:1,y:0,f:['→ note','cible_type','cible_id','principale | secondaire']},
+{id:'note',n:'Note',c:'art',x:2,y:0,f:['titre','contenu riche (JSON + HTML)','→ auteur · dates','visibilité : interne | diffusable','épinglée · ordre','validité (du … au)']},
+{id:'pj',n:'Pièce jointe',c:'art',x:2,y:1,f:['→ note','fichier · type MIME','légende · ordre','inline dans le texte ?']},
+{id:'nt',n:'Note–Tag',c:'pil',x:3,y:0,f:['→ note','→ tag']},
+{id:'tag',n:'Tag',c:'cadre',x:4,y:0,f:['libellé · couleur','catégorie : poste | équipe |','  destination | thème','réf → Poste | Équipe |','  Destination']},
+{id:'dest',n:'Destination',c:'ben',x:3,y:1,f:['nom : FDR artistes | FDR','  bénévole | roadbook tech |','  fiche hébergeur | récap cuisine','audience · sections · format']},
+{id:'pe',n:'Poste · Équipe',c:'ben',x:4,y:1,f:['entités existantes','Buvette, Accueil artistes,','Cuisine, Runs, Technique…']}
+];
+const NT=[30,260];const nById={};N.forEach(e=>{e.w=NW;e.h=34+e.f.length*LH+8;e.L=NX+e.x*NS;e.T=NT[e.y];nById[e.id]=e});
+const NR=[['any','cible','1–n'],['cible','note','n–1'],['note','pj','1–n'],['note','nt','1–n'],['nt','tag','n–1'],['tag','dest','réf'],['tag','pe','réf']];
+draw(document.getElementById('nt'),nById,NR,NX+4*NS+NW+24,NT[1]+130);
+
+// Maquette data
+const DEST=['FDR bénévole','FDR artistes','Roadbook technique','Fiche hébergeur','Récap cuisine'];
+const POSTES=['Tous les postes','Accueil artistes','Accueil public','Buvette','Cuisine','Runs','Technique'];
+const JOURS=[['','Tous les jours'],['2026-05-25','lun. 25 mai'],['2026-05-29','ven. 29 mai'],['2026-06-04','jeu. 4 juin'],['2026-06-05','ven. 5 juin'],['2026-06-06','sam. 6 juin']];
+const MAP=`<svg viewBox="0 0 320 150" role="img" aria-label="Capture de plan : village, parking, chemin vers la plage au bord de la rivière"><rect width="320" height="150" fill="#e9e4d6"/><path d="M-10 118 C60 96 120 132 190 110 S290 70 330 84 L330 160 L-10 160Z" fill="#7fb8c9"/><path d="M150 112 C170 104 200 104 220 100 L226 112 C200 118 176 120 154 122Z" fill="#f2e2b5"/><rect x="26" y="20" width="70" height="44" rx="4" fill="#c9b99a"/><text x="61" y="47" font-size="12" text-anchor="middle" fill="#3b3326">Village</text><rect x="120" y="26" width="34" height="26" rx="4" fill="#0f5f6b"/><text x="137" y="44" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">P</text><path d="M137 54 C140 76 170 84 186 104" stroke="#c63f28" stroke-width="3" stroke-dasharray="6 5" fill="none"/><text x="232" y="92" font-size="12" fill="#3b3326">Plage</text></svg>`;
+const NOTES=[
+{t:"Plan d'accès Plage de la Turlure",b:"Parking à l'entrée du village, accès piéton par le chemin de la rivière. Repli : Église de Labeaume.",cible:'Lieu · Plage de la Turlure',d:'',tags:['FDR bénévole','FDR artistes','Tous les postes'],img:1},
+{t:"Offrande pour Akutuk",b:"Prévoir un petit bouquet de fleurs, offert pendant le spectacle. Pas besoin pour la générale.",cible:'Séance · Akutuk, 29 mai 20h',d:'2026-05-29',tags:['FDR bénévole','Accueil artistes']},
+{t:"Tickets boisson",b:"Prévoir des tickets boisson pour les participants de la table ronde et pour les 60 choristes de Devenir oiseau.",cible:'Séance · Table ronde, 29 mai 15h',d:'2026-05-29',tags:['FDR bénévole','Buvette']},
+{t:"Régime de Thierry Thieu Niang",b:"Repas légers flexitariens. Ahmet Ali Arslan : pas de régime.",cible:'Convive · TTN et AAA, repas Rousselonge',d:'2026-05-25',tags:['FDR bénévole','Cuisine','Récap cuisine']},
+{t:"Repli Église de Labeaume : chaises",b:"En cas de repli de Devenir oiseau, récupérer les chaises LEM (200 à 250 places).",cible:'Séance · Leï, 4 juin 19h',d:'2026-06-04',tags:['FDR bénévole','Technique','Roadbook technique']},
+{t:"Pulcinella à l'hôtel Les Cèdres",b:"5 chambres individuelles, petit-déjeuner inclus, à Joyeuse.",cible:'Séjour · Pulcinella, 4 juin',d:'2026-06-04',tags:['FDR artistes','Accueil artistes','FDR bénévole']},
+{t:"Clavecin accordé en 415 Hz",b:"Clavecin italien, tempérament Vallotti, à notre charge : accord à 17h45 puis 19h30.",cible:'Séance · Hostel Dieu, 5 juin 21h30',d:'2026-06-05',tags:['Roadbook technique','Technique','FDR bénévole']},
+{t:"Arrivée de Maïa Barouh en gare",b:"Arrivée 15h07 en gare de Montélimar. Un petit chien voyage avec le groupe, prévoir la place.",cible:'Trajet · Maïa Barouh, arrivée 5 juin',d:'2026-06-05',tags:['FDR bénévole','Runs','FDR artistes']},
+{t:"Repas Hostel Dieu",b:"14 couverts à 19h30 : 2 végétariens, 1 sans gluten.",cible:'Repas · 5 juin soir',d:'2026-06-05',tags:['FDR bénévole','Cuisine','Récap cuisine']},
+{t:"Places pour les hébergeurs",b:"Réserver 2 × 2 places pour Claudia et Elmar et les inviter au pot après le concert.",cible:'Séjour · Maïa Barouh, 6 juin',d:'2026-06-06',tags:['Fiche hébergeur','FDR bénévole','Accueil public']},
+{t:"Coordination bénévoles",b:"Réunion bénévoles à J-15, envoi des feuilles de route à J-7.",cible:'Production · Festival 2026',d:'',tags:['FDR bénévole','Tous les postes']},
+{t:"Cession Pulcinella",b:"Montant ajusté à 2 850 €. Contrat à renvoyer signé.",cible:'Contrat · Pulcinella',d:'',tags:['Admin'],int:1}
+];
+const kind=t=>DEST.includes(t)?'d':POSTES.includes(t)?'p':'th';
+const opt=(el,arr)=>{el.innerHTML=arr.map(a=>Array.isArray(a)?`<option value="${esc(a[0])}">${esc(a[1])}</option>`:`<option>${esc(a)}</option>`).join('')};
+const fd=document.getElementById('f-dest'),fp=document.getElementById('f-poste'),fj=document.getElementById('f-jour'),fi=document.getElementById('f-int'),lp=document.getElementById('l-poste');
+opt(fd,DEST);opt(fp,POSTES);opt(fj,JOURS);
+try{const s=JSON.parse(localStorage.getItem('lem-mock')||'{}');if(s.d)fd.value=s.d;if(s.p)fp.value=s.p;if(s.j!=null)fj.value=s.j}catch(e){}
+const jl=d=>(JOURS.find(j=>j[0]===d)||['', 'Toute la production'])[1];
+function match(n,dest,poste,jour){
+ if(n.int)return null;
+ if(!n.tags.includes(dest))return null;
+ if(jour&&n.d&&n.d!==jour)return null;
+ if(dest==='FDR bénévole'&&poste!=='Tous les postes'){
+  if(n.tags.includes(poste))return[dest,poste];
+  if(n.tags.includes('Tous les postes'))return[dest,'Tous les postes'];
+  return null;
+ }
+ return[dest];
+}
+function render(){
+ const dest=fd.value,poste=fp.value,jour=fj.value,showInt=fi.checked;
+ lp.hidden=dest!=='FDR bénévole';
+ try{localStorage.setItem('lem-mock',JSON.stringify({d:dest,p:poste,j:jour}))}catch(e){}
+ const res=NOTES.map(n=>({n,m:match(n,dest,lp.hidden?'Tous les postes':poste,jour)}));
+ const shown=res.filter(r=>showInt||!r.n.int);
+ const kept=res.filter(r=>r.m);
+ document.getElementById('c-count').textContent=`${kept.length} note${kept.length>1?'s':''} retenue${kept.length>1?'s':''} sur ${shown.length}`;
+ document.getElementById('list').innerHTML=shown.map(({n,m})=>`<div class="note ${m?'in':'out'}"><b>${esc(n.t)}</b><span class="tg t">${esc(n.cible)}</span><p>${esc(n.b)}</p>${n.tags.map(t=>`<span class="tg ${m&&m.includes(t)?'hit':kind(t)}">${esc(t)}</span>`).join('')}${n.int?'<span class="tg">interne</span>':''}${m?`<div class="why">Retenue : ${m.map(esc).join(' + ')}</div>`:''}</div>`).join('');
+ const who=dest==='FDR bénévole'?(lp.hidden||poste==='Tous les postes'?'Tous les bénévoles':'Poste '+poste):dest==='FDR artistes'?'Groupes accueillis':dest==='Roadbook technique'?'Équipe technique':dest==='Fiche hébergeur'?'Hébergeurs':'Équipe cuisine';
+ const groups={};kept.forEach(({n})=>{(groups[n.d]=groups[n.d]||[]).push(n)});
+ const keys=Object.keys(groups).sort();
+ document.getElementById('doc').innerHTML=`<h5>${esc(dest)}</h5><div class="who">${esc(who)} · ${esc(jour?jl(jour):'Festival 2026')}</div>`+
+  (keys.length?keys.map(k=>`<h6>${esc(k?jl(k):'Toute la production')}</h6>`+groups[k].map(n=>`<div class="it"><strong>${esc(n.t)}</strong> <i>${esc(n.cible)}</i><br>${esc(n.b)}${n.img?MAP:''}</div>`).join('')).join(''):'<div class="empty">Aucune note pour cette combinaison : la feuille de route ne contiendrait que les horaires et affectations.</div>');
+}
+[fd,fp,fj,fi].forEach(el=>el.addEventListener('change',render));
+render();
+document.getElementById('snotes').innerHTML=[NOTES[1],NOTES[0]].map(n=>`<div class="note"><b>${esc(n.t)}</b><span class="tg t">${esc(n.cible)}</span><p>${esc(n.b)}</p>${n.tags.map(t=>`<span class="tg ${kind(t)}">${esc(t)}</span>`).join('')}</div>`).join('')+`<div class="note"><b>Répétition sur site indispensable</b><span class="tg t">Séance · Akutuk, 29 mai 20h</span><p>Repérage et balance la veille, générale le 28 à 17h30.</p><span class="tg d">FDR artistes</span><span class="tg p">Technique</span><span class="tg d">Roadbook technique</span></div>`;
+const tabs=[['tab-fdr','v-fdr'],['tab-seance','v-seance']];
+tabs.forEach(([b,v])=>document.getElementById(b).addEventListener('click',()=>{tabs.forEach(([b2,v2])=>{const on=b2===b;const el=document.getElementById(b2);el.classList.toggle('on',on);el.setAttribute('aria-selected',on);document.getElementById(v2).hidden=!on})}));
+
+// Mapping
+const M=[
+['Festival · Production','1 ligne par groupe : planning, replis, jauge, conventions, contrat, transport, hébergement, repas, loges, admin','Projet, Participation, Séance, Contrat, Trajet, Séjour, Repas, Notes'],
+['Festival · Contacts art.','Ensemble, dates/lieux, programme, durée, équipe artistique, effectifs pros/amateurs H/F, contacts','Groupe, Personne (contacts du groupe), Participation (effectifs), Séance'],
+['Festival · Planning','Grille jour × matin/midi/aprem/soir, colonnes Technique, Prod, Billetterie, puis une par groupe','Jour, Moment, Activité (piste = colonne), Trajet'],
+['Festival · Prod Animation','Animations (cinéma, blind test, ateliers)','Projet de type animation, Séance'],
+['Festival · Hébergement','Grille des nuitées par groupe et technicien, lieu, petit-déjeuner','Séjour, Lieu (hébergement), Personne (hébergeur)'],
+['Festival · details repas, Recap Repas','Grille midi/soir, modes par couleur, totaux ART/TEC/ÉQUIPE, régimes','Repas, Convive'],
+['Festival · Autres contacts','Mairies, paroisses, salles, suivi des autorisations','Structure, Personne, Lieu, Résa de lieu'],
+['Festival · choses à faire prod','Liste de tâches et règles d\'invitations','Action, Invitation'],
+['QS · GLOBAL QS, Global AC','1 ligne par événement : ensemble, objet, lieux, jauge, contacts, admin, technique, hébergement, repas, transports','Projet, Séance, Participation, Contrat, Séjour, Repas, Trajet'],
+['QS · onglets par événement','Feuille de route artistes, planning artistes, planning bénévoles, prod/logistique','Destination « FDR artistes », Activité, Affectation, Notes'],
+['QS · Rétroplanning','Actions types de J-6M à J+1 par domaine','Modèle d\'action'],
+['Site · benevoles, postes','Nom du bénévole ; postes ordonnés, commentaire, global','Personne + Bénévole ; Poste (+ Équipe)'],
+['Site · dates, moments_dates','Jours et découpage en moments','Jour, Moment'],
+['Site · disponibilités, préférences, capacités, affectations','Les quatre matrices du site','Disponibilité, Préférence, Besoin, Affectation'],
+['Site · details, details_dates, informations','Textes par jour/moment/poste, par jour, et généraux','Notes taguées (poste, « Tous les postes », destination FDR bénévole)'],
+['Site · roadbooks','Génération des feuilles de route par bénévole','Destination « FDR bénévole »'],
+['Maquette première étude','Tableau de bord, programme, planning, hébergement, repas, contacts, à faire, mais en un seul document JSON par écran','Reprend ses écrans comme vues du nouveau modèle']
+];
+document.getElementById('map').innerHTML=M.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
